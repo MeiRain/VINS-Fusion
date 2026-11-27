@@ -78,7 +78,7 @@ install(
 )
 
 install(
-  DIRECTORY ../config/d435i_local
+  DIRECTORY ../config/realsense_d435i
   DESTINATION share/${PROJECT_NAME}/config
   FILES_MATCHING PATTERN "*.yaml"
 )

@@ -1,14 +1,16 @@
 %YAML:1.0
 
-#common parameters
-#support: 1 imu 1 cam; 1 imu 2 cam: 2 cam; 
-imu: 0         
-num_of_cam: 2  
+# Calibrated D435i stereo IR at 640x480 with the 200 Hz combined IMU.
 
-imu_topic: "/camera/imu"
-image0_topic: "/camera/infra1/image_rect_raw"
-image1_topic: "/camera/infra2/image_rect_raw"
-output_path: "/home/dji/output/"
+#common parameters
+#support: 1 imu 1 cam; 1 imu 2 cam: 2 cam;
+imu: 1
+num_of_cam: 2
+
+imu_topic: "/d435i/imu"
+image0_topic: "/d435i/infra1/image_rect_raw"
+image1_topic: "/d435i/infra2/image_rect_raw"
+output_path: "."
 
 cam0_calib: "left.yaml"
 cam1_calib: "right.yaml"
@@ -19,41 +21,36 @@ image_height: 480
 use_gpu         : 0
 use_gpu_acc_flow: 0
 use_gpu_ceres   : 0
-   
+
 
 # Extrinsic parameter between IMU and Camera.
-estimate_extrinsic: 1   # 0  Have an accurate extrinsic parameters. We will trust the following imu^R_cam, imu^T_cam, don't change it.
-                        # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
+estimate_extrinsic: 0    # Keep the calibrated camera-to-IMU transforms fixed.
 
 body_T_cam0: !!opencv-matrix
    rows: 4
    cols: 4
    dt: d
-   data: [ -5.7586305857286746e-03, -4.0463318787729019e-03,
-       9.9997523237933461e-01, 2.0329267950355900e-02,
-       -9.9998287214160420e-01, -1.0224590553211677e-03,
-       -5.7628118925283633e-03, 7.9325209639615653e-03,
-       1.0457519809151661e-03, -9.9999129084997906e-01,
-       -4.0403746097850135e-03, 2.8559824645148020e-03, 0., 0., 0., 1. ]
+   data: [ 0.999985953551945, 0.003074559274209937, 0.00431738162283361, -0.008440455231168795,
+           -0.0030877300462983973, 0.9999905899161017, 0.0030472942766738543, 0.005460957680684527,
+           -0.004307971909030721, -0.003060582381971248, 0.9999860370092748, 0.015983999442134113,
+           0.0, 0.0, 0.0, 1.0 ]
 
 body_T_cam1: !!opencv-matrix
    rows: 4
    cols: 4
    dt: d
-   data: [ -1.0021770212322867e-03, 3.6313480322730518e-04,
-       9.9999943188700535e-01, 1.5285779565991807e-02,
-       -9.9999216342926500e-01, -3.8303422615924010e-03,
-       -1.0007788055728661e-03, -5.2435791444330505e-02,
-       3.8299766679101843e-03, -9.9999259827824449e-01,
-       3.6697063849344680e-04, 8.6931302450199057e-03, 0., 0., 0., 1. ]
+   data: [ 0.9999902289556031, 0.00307852051326916, 0.0031724918865161573, 0.041417405423464435,
+           -0.003089366172091477, 0.9999893815498048, 0.0034194450271548596, 0.005417309340891045,
+           -0.0031619313679089726, -0.0034292126047211235, 0.9999891212862949, 0.01604011691987097,
+           0.0, 0.0, 0.0, 1.0 ]
 
 #Multiple thread support
 multiple_thread: 1
 
 #feature traker paprameters
 max_cnt: 150            # max feature number in feature tracking
-min_dist: 30            # min distance between two features 
-freq: 10                # frequence (Hz) of publish tracking result. At least 10Hz for good estimation. If set 0, the frequence will be same as raw image 
+min_dist: 30            # min distance between two features
+freq: 10                # frequence (Hz) of publish tracking result. At least 10Hz for good estimation. If set 0, the frequence will be same as raw image
 F_threshold: 1.0        # ransac threshold (pixel)
 show_track: 1           # publish tracking image as topic
 flow_back: 1            # perform forward and backward optical flow to improve feature tracking accuracy
@@ -63,18 +60,18 @@ max_solver_time: 0.04  # max solver itration time (ms), to guarantee real time
 max_num_iterations: 8   # max solver itrations, to guarantee real time
 keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
 
-#imu parameters       The more accurate parameters you provide, the better performance
-acc_n: 0.1          # accelerometer measurement noise standard deviation. #0.2   0.04
-gyr_n: 0.01         # gyroscope measurement noise standard deviation.     #0.05  0.004
-acc_w: 0.001         # accelerometer bias random work noise standard deviation.  #0.002
-gyr_w: 0.0001       # gyroscope bias random work noise standard deviation.     #4.0e-5
+# IMU noise input to discrete preintegration, initialized from Allan at 200 Hz.
+acc_n: 0.01763220681635966
+gyr_n: 0.0035781799060117477
+acc_w: 0.0013108432153535533
+gyr_w: 0.00013772184773551036
 g_norm: 9.805         # gravity magnitude
 
 #unsynchronization parameters
-estimate_td: 1                      # online estimate time offset between camera and imu
-td: 0.00                             # initial value of time offset. unit: s. readed image clock + td = real image clock (IMU clock)
+estimate_td: 0    # Keep the calibrated camera-to-IMU time offset fixed.
+td: 0.004747992755992691    # Seconds. t_imu = t_left + td.
 
 #loop closure parameters
 load_previous_pose_graph: 0        # load and reuse previous pose graph; load from 'pose_graph_save_path'
-pose_graph_save_path: "/home/dji/output/pose_graph/" # save and load path
-save_image: 0                   # save image in pose graph for visualization prupose; you can close this function by setting 0 
+pose_graph_save_path: "./pose_graph/" # save and load path
+save_image: 0                   # save image in pose graph for visualization prupose; you can close this function by setting 0
